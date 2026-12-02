@@ -1,4 +1,6 @@
 #include "Graph.hpp"
+#include <fstream>         // This will open the csv and read it in
+#include <sstream>         // This wil seperate colums in the read csv
 
 void Graph::read_CSV(const std::string filename) {
     std::ifstream data(filename);
@@ -18,3 +20,44 @@ void Graph::read_CSV(const std::string filename) {
     std::string cost;
     
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

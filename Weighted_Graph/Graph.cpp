@@ -42,8 +42,8 @@ void Graph::read_CSV(const std::string& filename) {
 
         // For each row (loop in this while loop) I will call the Airport and Flight constructors to make an Airport and Flight object for each row.
         // Two airport object constructions will be attempted as the origin and destination airport could both be new
-        tmp_Airport_origin = Airport::Airport(origin_airport, origin_city, origin_state);       
-        tmp_Airport_destination = Airport::Airport(destination_airport, destination_city, destination_state);        
+        Airport tmp_Airport_origin = Airport::Airport(origin_airport, origin_city, origin_state);       
+        Airport tmp_Airport_destination = Airport::Airport(destination_airport, destination_city, destination_state);        
         
         // Now with these two candidate airports, we attempt to insert them into the vector, the helper methods will catch the many duplicates.
         add_airport_to_vertices(tmp_Airport_origin);
@@ -52,6 +52,8 @@ void Graph::read_CSV(const std::string& filename) {
         // These airports will be added to the vertices vector and a empty flights vertex in the adj list will be made as well if they are new, otherwise its skipped (done in helpers) 
 
         // This row also has the flights (edges) info, we need to add those as well:
+        Flight tmp_flight_to_add = Flight::Flight(distance, cost);   // temp flight we will be adding with a helper 
+
 
 
 
@@ -60,9 +62,7 @@ void Graph::read_CSV(const std::string& filename) {
 
 
 
-int Graph::add_flight_to_adj_list(Flight) {      // Helper function that takes a Flight and adds it to the adj list 
 
-}
 
 void Graph::add_airport_to_vertices(Airport) {      // Helper function that takes a airport from the csv row and adds it to the vertices vec if its not already in there. 
     if (findAirportIndex(Airport) != -1) {                    // Checks if the airport is already in the vertices list so it doesnt add duplicates
@@ -85,7 +85,15 @@ int Graph::findAirportIndex(const std::string& airport_code) const {        // (
 
 
 
+void Graph::add_flight_to_adj_list(Flight) {      // Helper function that takes a Flight and adds it to the adj list 
+    // We dont need to worry about duplicates as we want to let the same airport have many flights to the same place, their weights may be different which we want
+    // Outline states theres no negative weights we need to account for, we assume perfect input data
 
+    // Since this is a DIRECTED graph, we want to only store outgoing flights, you cant buy a ticket for an arriving flight.
+    adjacency_list[tmp_Airport_origin].push_back(tmp_flight_to_add);
+
+
+}
 
 
 

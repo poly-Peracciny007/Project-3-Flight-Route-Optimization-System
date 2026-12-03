@@ -8,10 +8,12 @@
 
 class Flight {                  // Flight class makes the Flight object that represents each edge int the adjacency matrix
     public:
-        std::string destination_airport;
-        int distance;
-        int cost;
+        int destination_airport;   // int bc we use this to iterate through the outer layer of the adj list 
+        double distance;
+        double cost;
         
-        Flight(std::string destination_airport, int distance, int cost);      // This constructor puts the variables in each Flight object 
+        Flight(int destination_airport, double distance, double cost);      // This constructor puts the variables in each Flight object 
           
 };
+
+#endif

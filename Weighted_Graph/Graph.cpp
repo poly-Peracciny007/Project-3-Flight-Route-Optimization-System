@@ -2,6 +2,10 @@
 #include <fstream>         // This will open the csv and read it in
 #include <sstream>         // This wil seperate colums in the read csv
 #include <algorithm>
+#include <limits>
+#include <queue>
+#include <functional>
+#include <utility>
 
 void Graph::read_CSV(const std::string& filename) {
 
@@ -180,7 +184,81 @@ void Graph::printConnections() const {   // Prints the inbound, outbound, and to
 
 
 
+double Graph::shortestPath(const std::string& start_airport, const std::string& end_airport, bool optimize_distance) const {
+    // Find whether start and end are in the graph
+    int start_index = findAirportIndex(start_airport);
+    int end_index = findAirportIndex(end_airport);
 
+    if (start_index == -1 || end_index == -1) {    // Cover if start or end arent in the graph 
+        std::cout << "shortestPathByDistance: incorrect vertices\n";
+        return -1;
+    }
+
+    if (start_index == end_index) {    // Cover if start is the same as the end 
+        return 0;
+    }
+
+    std::vector<double> distances(vertices.size(), std::numeric_limits<double>::infinity());    // Initialize distancs with infinite values
+    std::vector<bool> visited(vertices.size(), false);   // Track which airports have been finalized
+
+    std::vector<int> previous(vertices.size(), -1);    // Store the previous airport in the shortest path, this will let us reconstruct the complete route later
+
+
+    // Stores pairs of (cumulative weight, airport index)
+    std::priority_queue<
+        std::pair<double, int>,
+        std::vector<std::pair<double, int>>,
+        std::greater<std::pair<double, int>>    // greater<> makes this a min-priority queue
+
+    > pq;
+
+    
+    pq.push({0.0, start_index}); // The starting airport has a  distance/cost of zero
+    MinHeap<Edge> pq;    // Create a min heap of edges
+
+
+    // Set the distance the the source with 0
+    distances[start_index] = 0;
+    
+    //Insert the first edge in the heap
+    pq.insert(Edge(start_index, 0));
+
+    while (!pq.empty()) {
+        // Get the vertex with the minimum distance 
+        Edge e = pq.deleteMin();
+        int current = e.neighbor;
+
+        if (visited[current] == true) {
+            continue;
+        }
+
+        // Mark the vertex as visited 
+        visited[current] = true;
+
+        // If we reached the destination - exit 
+        if (current == end_index) {
+            return distances[current];
+        }
+
+        for (const Edge& edge : adjacency_list[current]) {
+            int neighbor = edge.neighbor;
+            int weight = edge.weight;
+
+            // Calculate the distancess through the current vertex
+            int new_distance = distances[current] + weight;
+
+            if (!visited[neighbor] && new_distance < distances[neighbor]) {
+                distances[neighbor] = new_distance;
+                
+                pq.insert(Edge(neighbor, new_distance));
+            }
+
+        }
+        return -1;
+    }
+
+
+}
 
 
 

@@ -8,5 +8,12 @@ int main() {
 
     graph.print_summary();
 
+    const Airport* atl = graph.getAirport("ATL");
+
+
+    std::cout << "ATL has "
+              << graph.getOutboundFlights(*atl)
+              << " outbound flights.\n";
+
     return 0;
 }

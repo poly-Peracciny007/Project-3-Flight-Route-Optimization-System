@@ -94,19 +94,46 @@ void Graph::add_flight_to_adj_list(int origin_index, const Flight& flight) {    
 
 int Graph::getOutboundFlights(const Airport& airport) const {    // Counts the number of outgoing flights from this airport by counting its adj list elements 
     int airport_index = findAirportIndex(airport.airport_code);
-    if (airport_index != -1) {                        // Checks if the airport is vertices list 
+    if (airport_index == -1) {                        // Checks if the airport is vertices list 
         std::cout << "getOutboundFlights: Invalid airport\n";
         return -1;
     }
 
     // Now we know this airport exists, we can access its adj list and get its size to find how many outgoing flights it has.
     return adjacency_list[airport_index].size(); 
-
-
-
 }
 
 
+const Airport* Graph::getAirport(const std::string& airport_code) const {
+    int index = findAirportIndex(airport_code);
+
+    if (index == -1) {
+        return nullptr;
+    }
+
+    return &vertices[index];
+}
+
+
+int Graph::getInboundFlights(const Airport& airport) const {   // Iterates through the entire adj list to find airports with flights arriving at this airport
+    int arriving_flights_sum = 0;
+
+    // Get the airport's code as an integer as the flight object stores it as an integer.
+    int airport_code_integer = findAirportIndex(airport.airport_code);
+    if (airport_code_integer == -1) {
+        std::cout << "getInboundFlights: invalid airport\n";
+        return -1;
+    }
+    // Two loops, i for outer airport vector, j for each flights vector 
+    for (int i = 0; i < adjacency_list.size(); i++) {
+        for (int j = 0; j < adjacency_list[i].size(); j++) {
+            if (adjacency_list[i][j].destination_airport == airport_code_integer) {
+                arriving_flights_sum++;
+            }
+        }
+    }   
+    return arriving_flights_sum;
+}
 
 
 void Graph::print_summary() const {    // Temp method to debug code 
@@ -122,7 +149,12 @@ void Graph::print_summary() const {    // Temp method to debug code
 
 
 
+void Graph::printConnections() const {   // Prints the inbound, outbound, and total flights of each airport in the specified format
+    for (int i = 0; i < adjacency_list.size(); i++) {
 
+
+    
+}
 
 
 

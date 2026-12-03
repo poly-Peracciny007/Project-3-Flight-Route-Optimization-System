@@ -283,7 +283,7 @@ double Graph::shortestPath(const std::string& start_airport, const std::string& 
 void Graph::BFS(const std::string& start_airport, const std::string& end_airport) const {
     int start_index = findAirportIndex(start_airport);
     int end_index = findAirportIndex(end_airport);
-    
+
     if (start_index == -1 || end_index == -1) {
         std::cout << "BFS: incorrect airport code\n";
         return;
@@ -371,3 +371,103 @@ void Graph::BFS(const std::string& start_airport, const std::string& end_airport
     std::cout << "\nTotal Cost: $" << total_cost << '\n';
 }
 
+void Graph::shortestRoutesToState(const std::string& start_airport, const std::string& destination_state) const {
+
+    int start_index = findAirportIndex(start_airport);
+
+    if (start_index == -1) {
+        std::cout << "Invalid origin airport.\n";
+        return;
+    }
+
+    // Initialize distances and previous airport tracking.
+    std::vector<double> distances(vertices.size(), std::numeric_limits<double>::infinity());
+    std::vector<int> previous(vertices.size(), -1);
+    std::vector<int> previous_flight(vertices.size(), -1);
+
+    MinHeap pq;
+
+    distances[start_index] = 0;
+    pq.insert({0.0, start_index});
+
+    // Run Dijkstra to find the shortest routes to all reachable airports.
+    while (!pq.empty()) {
+
+        std::pair<double, int> current_entry = pq.deleteMin();
+        int current = current_entry.second;
+
+        if (current_entry.first > distances[current]) {
+            continue;
+        }
+
+        for (int i = 0; i < adjacency_list[current].size(); i++) {
+            const Flight& flight = adjacency_list[current][i];
+
+            int neighbor = flight.destination_airport;
+            double new_distance = distances[current] + flight.distance;
+
+            if (new_distance < distances[neighbor]) {
+                distances[neighbor] = new_distance;
+                previous[neighbor] = current;
+                previous_flight[neighbor] = i;
+
+                pq.insert({new_distance, neighbor});
+            }
+        }
+    }
+
+    // Find all reachable airports in the destination state.
+    bool found_airport = false;
+
+    for (int i = 0; i < vertices.size(); i++) {
+
+        if (vertices[i].state != destination_state ||
+            i == start_index ||
+            distances[i] == std::numeric_limits<double>::infinity()) {
+            continue;
+        }
+
+        found_airport = true;
+
+        // Reconstruct the path.
+        std::vector<int> path;
+
+        for (int current = i; current != -1; current = previous[current]) {
+            path.push_back(current);
+        }
+
+        std::reverse(path.begin(), path.end());
+
+        // Calculate total distance and cost.
+        double total_distance = 0;
+        double total_cost = 0;
+
+        for (int j = 1; j < path.size(); j++) {
+            int destination = path[j];
+            int origin = previous[destination];
+
+            const Flight& flight = adjacency_list[origin][previous_flight[destination]];
+
+            total_distance += flight.distance;
+            total_cost += flight.cost;
+        }
+
+        // Display results.
+        std::cout << "\nPath: ";
+
+        for (int j = 0; j < path.size(); j++) {
+            std::cout << vertices[path[j]].airport_code;
+
+            if (j < path.size() - 1) {
+                std::cout << " -> ";
+            }
+        }
+
+        std::cout << "\nTotal Distance: " << total_distance;
+        std::cout << "\nTotal Cost: $" << total_cost << '\n';
+    }
+
+    if (!found_airport) {
+        std::cout << "No reachable airports found in " << destination_state << ".\n";
+    }
+}

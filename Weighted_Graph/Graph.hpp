@@ -1,5 +1,3 @@
-// Inclusion Gaurds
-
 #ifndef GRAPH_HPP
 #define GRAPH_HPP
 
@@ -29,14 +27,12 @@ public:
 
     void BFS(const std::string& start_airport, const std::string& end_airport) const;
 
-    void Graph::shortestRoutesToState(const std::string& start_airport, const std::string& destination_state) const;
+    void shortestRoutesToState(const std::string& start_airport, const std::string& destination_state) const;
 
 
 
 
 private:
-
-
 
     std::vector<Airport> vertices;                                   // vertices is a vector that contains an Airport object for each vertex
     std::vector<std::vector<Flight>> adjacency_list;       // adjacency_list is a vector that contains a Flight object for each edge, outer indices represent airports, inner represents outgoing flights

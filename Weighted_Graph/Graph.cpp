@@ -1,6 +1,7 @@
 #include "Graph.hpp"
 #include <fstream>         // This will open the csv and read it in
 #include <sstream>         // This wil seperate colums in the read csv
+#include <algorithm>
 
 void Graph::read_CSV(const std::string& filename) {
 
@@ -150,11 +151,34 @@ void Graph::print_summary() const {    // Temp method to debug code
 
 
 void Graph::printConnections() const {   // Prints the inbound, outbound, and total flights of each airport in the specified format
-    for (int i = 0; i < adjacency_list.size(); i++) {
+    std::vector<int> airport_order;     // Stores the original index of each airport
+    std::vector<int> total_connections(vertices.size());    // Stores the total number of connections for each airport
+
+    for (int i = 0; i < vertices.size(); i++) {    // Calculate the total connections for every airport by iterating through each
+
+        int inbound = getInboundFlights(vertices[i]);
+        int outbound = getOutboundFlights(vertices[i]);
+
+        total_connections[i] = inbound + outbound;        // Add inbound and outbound flights together
+        airport_order.push_back(i);        // Store the airport's index for sorting later.
+    }
+
+    std::sort(airport_order.begin(), airport_order.end(),    // Sort airport indices by total connections, highest to lowest
+
+        [&total_connections](int a, int b) {
+            return total_connections[a] > total_connections[b];
+        });
+    std::cout << "Airport\tInbound\tOutbound\tTotal\n";    // Print column headers
 
 
-    
+    for (int index : airport_order) {    // Print each airport using its sorted index
+        int inbound = getInboundFlights(vertices[index]);
+        int outbound = getOutboundFlights(vertices[index]);
+        std::cout << vertices[index].airport_code << '\t' << inbound << '\t' << outbound << '\t' << total_connections[index] << '\n';
+    }
 }
+
+
 
 
 

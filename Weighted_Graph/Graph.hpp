@@ -19,17 +19,12 @@ public:
     int findAirportIndex(const std::string& airport_code) const;   // Finds index of this Airport in the vertices vec, if none returns -1 to avoid duplicates
 
     void print_summary() const;  // Debugging tool
-
+    const Airport* getAirport(const std::string& airport_code) const; // Verticies getter to test getOutboundFlights
 
     int getOutboundFlights(const Airport& airport) const;    // Counts the number of outgoing flights from this airport by counting its adj list elements 
-
     int getInboundFlights(const Airport& airport) const;   // Iterates through the entire adj list to find airports with flights arriving at this airport
-
- ///     int getConnections(const Airport& airport) const;      // Returns the sum of all flights connected to this airport?
-
     void printConnections() const;   // Prints the inbound, outbound, and total flights of each airport in the specified format
 
-    const Airport* getAirport(const std::string& airport_code) const; // Verticies getter to test getOutboundFlights
 
 
 private:

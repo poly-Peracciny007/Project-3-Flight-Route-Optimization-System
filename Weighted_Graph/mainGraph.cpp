@@ -15,5 +15,6 @@ int main() {
               << graph.getOutboundFlights(*atl)
               << " outbound flights.\n";
 
+    graph.printConnections();
     return 0;
 }

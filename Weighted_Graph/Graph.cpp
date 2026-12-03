@@ -1,4 +1,5 @@
 #include "Graph.hpp"
+#include "MinHeap.hpp"
 #include <fstream>         // This will open the csv and read it in
 #include <sstream>         // This wil seperate colums in the read csv
 #include <algorithm>
@@ -6,6 +7,7 @@
 #include <queue>
 #include <functional>
 #include <utility>
+
 
 void Graph::read_CSV(const std::string& filename) {
 
@@ -185,83 +187,133 @@ void Graph::printConnections() const {   // Prints the inbound, outbound, and to
 
 
 double Graph::shortestPath(const std::string& start_airport, const std::string& end_airport, bool optimize_distance) const {
-    // Find whether start and end are in the graph
+
+    // Find the starting and ending airports
     int start_index = findAirportIndex(start_airport);
     int end_index = findAirportIndex(end_airport);
 
-    if (start_index == -1 || end_index == -1) {    // Cover if start or end arent in the graph 
-        std::cout << "shortestPathByDistance: incorrect vertices\n";
+    if (start_index == -1 || end_index == -1) {
+        std::cout << "Invalid origin or destination airport.\n";
         return -1;
     }
 
-    if (start_index == end_index) {    // Cover if start is the same as the end 
-        return 0;
-    }
+    // Initialize distances and previous airport tracking
+    std::vector<double> distances(vertices.size(), std::numeric_limits<double>::infinity());
+    std::vector<int> previous(vertices.size(), -1);
+    std::vector<int> previous_flight(vertices.size(), -1);
 
-    std::vector<double> distances(vertices.size(), std::numeric_limits<double>::infinity());    // Initialize distancs with infinite values
-    std::vector<bool> visited(vertices.size(), false);   // Track which airports have been finalized
-
-    std::vector<int> previous(vertices.size(), -1);    // Store the previous airport in the shortest path, this will let us reconstruct the complete route later
-
-
-    // Stores pairs of (cumulative weight, airport index)
-    std::priority_queue<
-        std::pair<double, int>,
-        std::vector<std::pair<double, int>>,
-        std::greater<std::pair<double, int>>    // greater<> makes this a min-priority queue
-
-    > pq;
-
-    
-    pq.push({0.0, start_index}); // The starting airport has a  distance/cost of zero
-    MinHeap<Edge> pq;    // Create a min heap of edges
-
-
-    // Set the distance the the source with 0
+    MinHeap pq;  // Initalize minheap
     distances[start_index] = 0;
-    
-    //Insert the first edge in the heap
-    pq.insert(Edge(start_index, 0));
+    pq.insert({0.0, start_index});
 
     while (!pq.empty()) {
-        // Get the vertex with the minimum distance 
-        Edge e = pq.deleteMin();
-        int current = e.neighbor;
+        // Get the airport with the smallest cumulative weight
+        std::pair<double, int> current_entry = pq.deleteMin();
+        int current = current_entry.second;
 
-        if (visited[current] == true) {
+        if (current_entry.first > distances[current]) {        // Skip outdated entries in the heap
             continue;
         }
-
-        // Mark the vertex as visited 
-        visited[current] = true;
-
-        // If we reached the destination - exit 
+        // Stop once the destination has been reached.
         if (current == end_index) {
-            return distances[current];
+            break;
         }
+        // Examine all outgoing flights from the current airport.
+        for (int i = 0; i < adjacency_list[current].size(); i++) {
+            const Flight& flight = adjacency_list[current][i];
 
-        for (const Edge& edge : adjacency_list[current]) {
-            int neighbor = edge.neighbor;
-            int weight = edge.weight;
+            int neighbor = flight.destination_airport;
+            double weight = optimize_distance ? flight.distance : flight.cost;
 
-            // Calculate the distancess through the current vertex
-            int new_distance = distances[current] + weight;
+            double new_distance = distances[current] + weight;
 
-            if (!visited[neighbor] && new_distance < distances[neighbor]) {
+            // Update the best route to this neighboring airport.
+            if (new_distance < distances[neighbor]) {
                 distances[neighbor] = new_distance;
-                
-                pq.insert(Edge(neighbor, new_distance));
-            }
+                previous[neighbor] = current;
+                previous_flight[neighbor] = i;
 
+                pq.insert({new_distance, neighbor});
+            }
         }
+    }
+    // Check whether a route was found
+    if (distances[end_index] == std::numeric_limits<double>::infinity()) {
+        std::cout << "No route exists between these airports.\n";
         return -1;
     }
 
+    // Reconstruct the path by working backward from the destination
+    std::vector<int> path;
+    for (int current = end_index; current != -1; current = previous[current]) {
+        path.push_back(current);
+    }
 
+    std::reverse(path.begin(), path.end());
+
+    // Calculate the total distance and cost of the selected route
+    double total_distance = 0;
+    double total_cost = 0;
+
+    for (int i = 1; i < path.size(); i++) {
+        int destination = path[i];
+        int origin = previous[destination];
+
+        const Flight& flight = adjacency_list[origin][previous_flight[destination]];
+
+        total_distance += flight.distance;
+        total_cost += flight.cost;
+    }
+
+    std::cout << (optimize_distance ? "Shortest route: " : "Cheapest route: ");    // Display the route
+    for (int i = 0; i < path.size(); i++) {
+        std::cout << vertices[path[i]].airport_code;
+
+        if (i < path.size() - 1) {
+            std::cout << " -> ";
+        }
+    }
+    std::cout << "\nTotal Distance: " << total_distance;
+    std::cout << "\nTotal Cost: $" << total_cost << '\n';
+
+    return distances[end_index];
 }
 
 
+void Graph::BFS(const T& const std::string& start_airport) const {
+    int start_index = searchVertexIndex(start);
 
+
+    if (start_index == -1) {
+        std::cout << "BFS: incorrect start vertex\n";
+    }
+
+    // Create a queue and the vector of discovered vertices
+    std::queue<int> q;
+    std::vector<bool> discovered(vertices.size(), false);
+
+    // Add the start vertex into the queue
+    q.push(start_index);
+    // Mark start index discovered
+    discovered[start_index] = true;
+    std::cout << "BFS: ";
+    while (!q.empty()) {
+        // Get the front value from the queue
+        int current_index = q.front();
+        q.pop();
+
+        std::cout << vertices[current_index] << " ";
+
+        // Discover neighbors and add not discovered in the queue
+        for (const Edge& edge : adjacency_list[current_index]) {
+            if (!discovered[edge.neighbor]) { 
+                discovered[edge.neighbor] = true;
+                q.push(edge.neighbor);
+            } 
+        }
+    }
+    std::cout << "\n";
+}
 
 
 

@@ -16,5 +16,11 @@ int main() {
               << " outbound flights.\n";
 
     graph.printConnections();
+
+
+
+    graph.shortestPath("ATL", "BOS", true);
+    graph.shortestPath("ATL", "BOS", false);
+
     return 0;
 }

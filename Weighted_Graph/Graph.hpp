@@ -25,7 +25,7 @@ public:
     int getInboundFlights(const Airport& airport) const;   // Iterates through the entire adj list to find airports with flights arriving at this airport
     void printConnections() const;   // Prints the inbound, outbound, and total flights of each airport in the specified format
 
-    double Graph::shortestPath(const std::string& start_airport, const std::string& end_airport, bool optimize_distance) const;
+    double shortestPath(const std::string& start_airport, const std::string& end_airport, bool optimize_distance) const;
 
 
 

@@ -15,8 +15,9 @@ class Graph {
 public:
     void read_CSV(const std::string filename);   // Reads in csv and .f/./df.g/d.fg
 
-    int add_flight_to_adj_list(Flight);  // Int so we can troubleshoot (return 1)
-    int findAirportIndex(const std::string& airport_code) const;
+    int add_flight_to_adj_list(Flight);  
+    void add_airport_to_vertices(Airport);        // Calls findAirportIndex to see if this Airport is already a vertex, if not it gets added
+    int findAirportIndex(const std::string& airport_code) const;   // Finds index of this Airport in the vertices vec, if none returns -1 to avoid duplicates
 
 
 

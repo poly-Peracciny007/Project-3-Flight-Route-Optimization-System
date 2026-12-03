@@ -21,23 +21,40 @@ void Graph::read_CSV(const std::string& filename) {
         std::stringstream ss(line);
 
         // Temporary strings hold each column's value before it is converted or stored.
-        std::string origin;
+        std::string origin_airport;
         std::string destination_airport;
         std::string origin_city;
+        std::string origin_state;
         std::string destination_city;
+        std::string destination_state;
         std::string distance;
         std::string cost;
 
         // Extract each column separately so its information can be accessed individually.
-        std::getline(ss, origin, ',');
+        std::getline(ss, origin_airport, ',');
         std::getline(ss, destination_airport, ',');
         std::getline(ss, origin_city, ',');
+        std::getline(ss, origin_state, ',');
         std::getline(ss, destination_city, ',');
+        std::getline(ss, destination_state, ',');
         std::getline(ss, distance, ',');
         std::getline(ss, cost, ',');
 
         // For each row (loop in this while loop) I will call the Airport and Flight constructors to make an Airport and Flight object for each row.
-        Airport::Airport()
+        // Two airport object constructions will be attempted as the origin and destination airport could both be new
+        tmp_Airport_origin = Airport::Airport(origin_airport, origin_city, origin_state);       
+        tmp_Airport_destination = Airport::Airport(destination_airport, destination_city, destination_state);        
+        
+        // Now with these two candidate airports, we attempt to insert them into the vector, the helper methods will catch the many duplicates.
+        add_airport_to_vertices(tmp_Airport_origin);
+        add_airport_to_vertices(tmp_Airport_destination); 
+
+        // These airports will be added to the vertices vector and a empty flights vertex in the adj list will be made as well if they are new, otherwise its skipped (done in helpers) 
+
+        // This row also has the flights (edges) info, we need to add those as well:
+
+
+
     }
 }
 
@@ -47,7 +64,16 @@ int Graph::add_flight_to_adj_list(Flight) {      // Helper function that takes a
 
 }
 
-int Graph::findAirportIndex(const std::string& airport_code) const {        // Finds the airports index in the vertices vector, -1 if its not there, this is used to check if the airport was already added to the adj list 
+void Graph::add_airport_to_vertices(Airport) {      // Helper function that takes a airport from the csv row and adds it to the vertices vec if its not already in there. 
+    if (findAirportIndex(Airport) != -1) {                    // Checks if the airport is already in the vertices list so it doesnt add duplicates
+        return;
+    }
+    vertices.push_back(Airport);
+    std::vector<Flight> tmp;
+    adjacency_list.push_back(tmp);         // Creates empty list of flights for the new airport
+}
+
+int Graph::findAirportIndex(const std::string& airport_code) const {        // (helper) Finds the airports index in the vertices vector, -1 if its not there, this is used to check if the airport was already added to the adj list 
     for (int i = 0; i < vertices.length(); i++) {
         if (vertices[i].airport_code == airport_code) {
             return i;                                     // When the airport is in the vertices vector, it returns its index (not -1)
@@ -55,6 +81,8 @@ int Graph::findAirportIndex(const std::string& airport_code) const {        // F
     }
     return -1;              // This case represents when the airport isnt in the vertices vector yet
 }
+
+
 
 
 

@@ -21,6 +21,12 @@ public:
     void print_summary() const;  // Debugging tool
 
 
+    int getOutboundFlights(const Airport& airport) const;    // Counts the number of outgoing flights from this airport by counting its adj list elements 
+
+ //   int getInboundFlights(const Airport& airport) const;   // Iterates through the entire adj list to find airports with flights arriving at this airport
+
+ ///     int getConnections(const Airport& airport) const;      // Returns the sum of all flights connected to this airport?
+
 
 private:
 

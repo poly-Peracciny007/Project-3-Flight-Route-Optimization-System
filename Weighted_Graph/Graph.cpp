@@ -92,6 +92,21 @@ void Graph::add_flight_to_adj_list(int origin_index, const Flight& flight) {    
 
 
 
+int Graph::getOutboundFlights(const Airport& airport) const {    // Counts the number of outgoing flights from this airport by counting its adj list elements 
+    int airport_index = findAirportIndex(airport.airport_code);
+    if (airport_index != -1) {                        // Checks if the airport is vertices list 
+        std::cout << "getOutboundFlights: Invalid airport\n";
+        return -1;
+    }
+
+    // Now we know this airport exists, we can access its adj list and get its size to find how many outgoing flights it has.
+    return adjacency_list[airport_index].size(); 
+
+
+
+}
+
+
 
 
 void Graph::print_summary() const {    // Temp method to debug code 
@@ -104,7 +119,6 @@ void Graph::print_summary() const {    // Temp method to debug code
     std::cout << "Total airports: " << vertices.size() << '\n';
     std::cout << "Total flights: " << total_flights << '\n';
 }
-
 
 
 

@@ -280,52 +280,94 @@ double Graph::shortestPath(const std::string& start_airport, const std::string& 
 }
 
 
-void Graph::BFS(const T& const std::string& start_airport) const {
-    int start_index = searchVertexIndex(start);
-
-
-    if (start_index == -1) {
-        std::cout << "BFS: incorrect start vertex\n";
+void Graph::BFS(const std::string& start_airport, const std::string& end_airport) const {
+    int start_index = findAirportIndex(start_airport);
+    int end_index = findAirportIndex(end_airport);
+    
+    if (start_index == -1 || end_index == -1) {
+        std::cout << "BFS: incorrect airport code\n";
+        return;
+    }
+    if (start_index == end_index) {
+        std::cout << "Origin and destination must be different.\n";
+        return;
     }
 
     // Create a queue and the vector of discovered vertices
     std::queue<int> q;
     std::vector<bool> discovered(vertices.size(), false);
+    std::vector<int> previous(vertices.size(), -1);
+    std::vector<int> previous_flight(vertices.size(), -1);
 
     // Add the start vertex into the queue
     q.push(start_index);
     // Mark start index discovered
     discovered[start_index] = true;
-    std::cout << "BFS: ";
+
     while (!q.empty()) {
         // Get the front value from the queue
         int current_index = q.front();
         q.pop();
 
-        std::cout << vertices[current_index] << " ";
+        if (current_index == end_index) {
+            break;
+        }
 
         // Discover neighbors and add not discovered in the queue
-        for (const Edge& edge : adjacency_list[current_index]) {
-            if (!discovered[edge.neighbor]) { 
-                discovered[edge.neighbor] = true;
-                q.push(edge.neighbor);
-            } 
+        for (int i = 0; i < adjacency_list[current_index].size(); i++) {
+            const Flight& flight = adjacency_list[current_index][i];
+            int neighbor = flight.destination_airport;
+
+            if (!discovered[neighbor]) {
+                discovered[neighbor] = true;
+                previous[neighbor] = current_index;
+                previous_flight[neighbor] = i;
+                q.push(neighbor);
+            }
         }
     }
-    std::cout << "\n";
+
+    if (!discovered[end_index]) {
+        std::cout << "No route exists between these airports.\n";
+        return;
+    }
+
+    // Reconstruct the path
+    std::vector<int> path;
+
+    for (int current = end_index; current != -1; current = previous[current]) {
+        path.push_back(current);
+    }
+
+    std::reverse(path.begin(), path.end());
+
+    // Calculate total distance and cost
+    double total_distance = 0;
+    double total_cost = 0;
+
+    for (int i = 1; i < path.size(); i++) {
+        int destination = path[i];
+        int origin = previous[destination];
+
+        const Flight& flight = adjacency_list[origin][previous_flight[destination]];
+
+        total_distance += flight.distance;
+        total_cost += flight.cost;
+    }
+
+    // Display results
+    std::cout << "Route with the fewest stops:\n";
+
+    for (int i = 0; i < path.size(); i++) {
+        std::cout << vertices[path[i]].airport_code;
+
+        if (i < path.size() - 1) {
+            std::cout << " -> ";
+        }
+    }
+
+    std::cout << "\nNumber of Stops: " << path.size() - 2;
+    std::cout << "\nTotal Distance: " << total_distance;
+    std::cout << "\nTotal Cost: $" << total_cost << '\n';
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

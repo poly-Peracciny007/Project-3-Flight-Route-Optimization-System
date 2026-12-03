@@ -27,6 +27,11 @@ public:
 
     double shortestPath(const std::string& start_airport, const std::string& end_airport, bool optimize_distance) const;
 
+    void BFS(const std::string& start_airport, const std::string& end_airport) const;
+
+    void Graph::shortestRoutesToState(const std::string& start_airport, const std::string& destination_state) const;
+
+
 
 
 private:

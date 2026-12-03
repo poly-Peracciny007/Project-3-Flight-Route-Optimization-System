@@ -21,6 +21,8 @@ int main() {
 
     graph.shortestPath("ATL", "BOS", true);
     graph.shortestPath("ATL", "BOS", false);
+    std::cout << "\n--- FEWEST STOPS ---\n";
+    graph.BFS("ATL", "BOS");
 
     return 0;
 }
